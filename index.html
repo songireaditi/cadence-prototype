@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cadence: planner app prototype</title>
+<meta name="claude:search" content="Clickable UI prototype of Cadence, a mobile app for wedding and event planners. It centres on a live run sheet that recalculates the whole day when one vendor runs late, with free, Pro and Studio paywalls. Similar to event management and vendor coordination tools.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1f3;--panel:#fff;--ink:#1e1b2e;--mute:#6a6578;--line:#e3dde2;--plum:#6b2d5c;--plum-t:#f3e6ef;--gold:#9a7413;--gold-t:#f8efd2;--ok:#2f7a55;--warn:#b4491f;--warn-t:#fbe9e1;--on:#fff;--g1:#f0d3e6;--g2:#f6e6c4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14111c;--panel:#201c2c;--ink:#f1edf3;--mute:#a59fb3;--line:#352f44;--plum:#d98fc4;--plum-t:#3a2236;--gold:#e3bb55;--gold-t:#3a3015;--ok:#6fd0a0;--warn:#f2a07c;--warn-t:#43241a;--on:#14111c}}
+:root[data-theme="dark"]{--bg:#14111c;--panel:#201c2c;--ink:#f1edf3;--mute:#a59fb3;--line:#352f44;--plum:#d98fc4;--plum-t:#3a2236;--gold:#e3bb55;--gold-t:#3a3015;--ok:#6fd0a0;--warn:#f2a07c;--warn-t:#43241a;--on:#14111c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(900px 520px at 88% -8%,var(--g1),transparent 62%),radial-gradient(760px 520px at -8% 102%,var(--g2),transparent 62%),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:32px;grid-template-columns:1fr}
+@media(min-width:860px){.wrap{grid-template-columns:minmax(0,1fr) 390px;align-items:start}.side{position:sticky;top:16px}}
+.brief h1{font-size:34px;margin-bottom:8px}.brief p{margin:0 0 20px;color:var(--mute);max-width:56ch}
+.blk{border-top:1px solid var(--line);padding:16px 0}.blk h2{font-size:20px;margin-bottom:8px}
+.blk ul{margin:0;padding-left:18px}.blk li{margin:4px 0;max-width:62ch}
+.j{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.j button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px}
+.j button[aria-current="true"]{background:var(--plum);color:var(--on);border-color:var(--plum)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#3a1f38;--g2:#33280f}}:root[data-theme="dark"]{--g1:#3a1f38;--g2:#33280f}
+.s-welcome{background:linear-gradient(165deg,var(--plum-t),var(--gold-t) 70%)}.s-home,.s-event{background:linear-gradient(180deg,var(--plum-t) 0,var(--panel) 170px)}.ring{font-size:46px;margin-bottom:6px}
+.coach{position:relative;z-index:5;background:var(--ink);color:var(--bg);padding:10px 14px 12px;font-size:13px;line-height:1.4}.coach button{border:1px solid currentColor;background:none;border-radius:8px;padding:2px 10px;margin-left:6px;color:inherit}.coach .nx{background:var(--bg);color:var(--ink);border-color:var(--bg);font-weight:600}.coach .pg{height:3px;background:rgba(127,127,127,.4);margin-top:8px;border-radius:2px;overflow:hidden}.coach .pg i{display:block;height:100%;background:#e3bb55}
+/* phone */
+.phone{width:100%;max-width:390px;margin:0 auto;height:760px;max-height:calc(100vh - 32px);min-height:640px;background:var(--panel);border:1px solid var(--line);border-radius:34px;box-shadow:0 12px 40px rgba(30,27,46,.18);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.scr{flex:1;overflow-y:auto;padding:22px 18px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.back{border:0;background:none;color:var(--plum);padding:4px 0;font-weight:600}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--plum-t);color:var(--plum);border:0}
+.chip.pro{background:var(--gold-t);color:var(--gold)}.chip.ok{background:#e0f1e8;color:var(--ok)}.chip.warn{background:var(--warn-t);color:var(--warn)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.ok{background:#1b3a2b}}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--plum);color:var(--on);padding:13px 16px;font-weight:600;text-align:center}
+.btn.ghost{background:none;color:var(--plum);border:1px solid var(--line)}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--panel)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mute{color:var(--mute);font-size:13px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.tile{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.tile.hero{grid-column:1/-1;background:var(--plum);color:var(--on);border-color:var(--plum)}
+.tile.hero .mute{color:inherit;opacity:.85}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--plum);width:84%}
+.chips{display:flex;gap:8px;margin:10px 0}.chips button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 0;font-weight:600}
+.chips button[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#fff}
+.tl{list-style:none;margin:12px 0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 14px 12px}
+.tl li:before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tl li.mv:before{background:var(--warn)}.tl li.fx:before{background:var(--plum)}
+.tl b{font-weight:600}.tl .t{font-variant-numeric:tabular-nums}
+.old{text-decoration:line-through;color:var(--mute);margin-right:6px;font-size:13px}
+.imp{border-radius:12px;padding:12px;background:var(--plum-t);margin-bottom:12px;font-size:14px}
+.imp.bad{background:var(--warn-t)}
+.s-signup,.s-setup{background:linear-gradient(180deg,var(--plum-t) 0,var(--panel) 170px)}.fld{display:flex;gap:8px;margin:6px 0 14px}.fld span,.fld input{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--panel);color:var(--ink);font:inherit}.fld input{flex:1;min-width:0}.otp{display:flex;gap:6px;margin:8px 0 14px}.otp i{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 0;font-style:normal;font-weight:600;font-size:18px;background:var(--panel)}
+.hero-w{padding-top:30px}.hero-w h2{font-size:34px;margin:28px 0 10px}
+.tg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 14px}
+.tg button{flex:1;border:0;background:none;padding:8px}.tg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.plan{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.plan.rec{border:2px solid var(--plum)}
+.plan h3{font-size:20px}.price{font-size:24px;font-family:Newsreader,serif;font-weight:600}
+.plan ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.mask{position:absolute;inset:0;background:rgba(20,17,28,.55);display:flex;align-items:flex-end}
+.sheet{background:var(--panel);width:100%;border-radius:24px 24px 0 0;padding:20px 18px 24px;max-height:78%;overflow-y:auto}
+.sheet h3{font-size:24px;margin:8px 0}.sheet ul{padding-left:18px;margin:8px 0 14px}
+.toast{position:absolute;left:16px;right:16px;bottom:18px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main class="brief">
+<h1>Cadence</h1>
+<p>A prototype for wedding and event planners. Tap through the phone on the right; the notes here explain what you’re seeing. Everything is simulated, with no backend.</p>
+
+<section class="blk"><h2>User journey</h2>
+<p class="mute" style="margin:0 0 8px">Use Next at the top of the phone to be walked through the whole journey, or jump to any screen here.</p>
+<ul class="j" id="journey"></ul>
+<p class="mute" id="stepnote" style="margin-top:10px"></p></section>
+
+<section class="blk"><h2>Target user</h2>
+<p style="margin:0;max-width:62ch">Independent wedding planners running 1 to 3 events at a time, plus small studios of 2 to 5 people. They coordinate 8 to 15 vendors per event over WhatsApp and spreadsheets, and the wedding day itself is where it breaks.</p></section>
+
+<section class="blk"><h2>USP: the run sheet that fixes itself</h2>
+<p style="margin:0;max-width:62ch">Most planner tools store a static timeline. Cadence treats the day as a chain: when one vendor slips, it recalculates every downstream moment, uses the buffers you built in, flags what can’t be absorbed, and drafts the update to only the vendors affected. Try it on the Run sheet screen by marking hair and makeup late.</p></section>
+
+<section class="blk"><h2>Features</h2>
+<ul>
+<li>Event workspace with countdown, budget committed vs. total, and vendor status</li>
+<li>Live run sheet with fixed moments, buffers and a “running late” simulator</li>
+<li>Vendor book with confirmation and deposit status</li>
+<li>Notify affected vendors in one tap (Pro)</li>
+<li>Client portal with approvals and shared timeline (Pro)</li>
+<li>Collect client payments and split vendor payouts (Studio)</li>
+</ul></section>
+
+<section class="blk"><h2>Monetization</h2>
+<div class="tw"><table>
+<tr><th>Plan</th><th>Price</th><th>Where the paywall appears</th></tr>
+<tr><td>Free</td><td>₹0</td><td>1 active event; full run sheet and late-vendor simulator</td></tr>
+<tr><td>Pro</td><td>₹1,499/mo</td><td>Tapping “New event” for a 2nd event, “Notify vendors” after a delay, “Client portal”, “Message all vendors”</td></tr>
+<tr><td>Studio</td><td>₹3,999/mo + 1% on payments</td><td>Tapping “Payments”: team seats, collect client payments, vendor payouts</td></tr>
+</table></div>
+<p class="mute" style="max-width:62ch">The strongest paywall is the moment of proof: the planner sees the problem solved on screen, then pays to tell the vendors. Each paywall offers a 14-day trial; accept it in the prototype to see features unlock.</p></section>
+</main>
+
+<div class="side"><div class="phone" id="phone" aria-label="Cadence app prototype"></div></div>
+</div>
+
+<script>
+var S={s:'welcome',otp:false,vol:1,slip:0,plan:'free',note:false,annual:false,pw:null,toast:''};
+var RANK={free:0,pro:1,studio:2};
+var steps=[['welcome','Welcome','New planners land here and start free.'],['signup','Sign up','Phone number with OTP, or Google. Simulated: no account is created.'],['setup','Studio setup','Two quick questions. The free plan is introduced here.'],['home','Home','Home shows the active event and a visible plan badge.'],['event','Event','The event workspace links to the run sheet, vendors and client tools.'],['runsheet','Run sheet','The USP: slip a vendor and watch the day recalculate.'],['vendors','Vendors','Vendor book with status; bulk messaging is a Pro action.'],['plans','Plans','Plan comparison, reachable from every paywall.']];
+var items=[
+{t:'Hair & makeup',v:'Glow Studio',s:660,d:120},
+{t:'Getting-ready photos',v:'Lens & Light',s:795,d:45},
+{t:'First look',v:'Lens & Light',s:840,d:30},
+{t:'Family portraits',v:'Lens & Light',s:885,d:60},
+{t:'Golden-hour couple shots',v:'Lens & Light',s:960,d:60},
+{t:'Ceremony',v:'Venue team',s:1080,d:60,fx:1}];
+var PW={
+limit:{need:'pro',tag:'Pro',h:'You’re at 1 active event',p:'Free covers one live event. Pro lets you run several weddings at once.',l:['Unlimited active events','Notify vendors in one tap','Client portal'],done:'Second event created'},
+live:{need:'pro',tag:'Pro',h:'Tell the 3 affected vendors',p:'Cadence has the updated times ready. Pro sends each vendor only the moments that changed.',l:['One-tap vendor updates','Read receipts per vendor','Client portal'],done:'3 vendors notified'},
+portal:{need:'pro',tag:'Pro',h:'Share a live portal with the couple',p:'Couples see the timeline, approve decisions and stop texting you for updates.',l:['Shared timeline','Approvals and comments','Your branding'],done:'Portal link copied'},
+msg:{need:'pro',tag:'Pro',h:'Message all vendors at once',p:'Send one update to every vendor, or only the ones on a given moment, instead of six separate chats.',l:['Group and per-vendor messages','Read receipts','Client portal'],done:'Message sent to 6 vendors'},
+pay:{need:'studio',tag:'Studio',h:'Collect payments in Cadence',p:'Send payment links to clients and split vendor payouts. Studio adds team seats too.',l:['Client payment links','Vendor payouts','5 team seats','1% fee per payment'],done:'Payment link sent'}};
+var T=0;var G=[{s:'welcome',t:'Planner opens Cadence and taps Get started.'},{s:'signup',t:'Sign-up with a phone number and OTP, or Google. Simulated in this prototype.'},{s:'setup',t:'Studio setup: name and yearly volume. The free plan is introduced here.'},{s:'home',t:'Home shows the active event and the plan badge. Free allows 1 active event.'},{s:'event',t:'Event workspace: run sheet, vendors, client portal and payments in one place.'},{s:'runsheet',t:'The run sheet lays the wedding day out as a chain of timed moments.'},{s:'runsheet',slip:30,t:'USP: hair and makeup is 30 min late. Buffers absorb it and the ceremony holds.'},{s:'runsheet',slip:30,pw:'live',t:'Paywall 1: the value is proven, so telling vendors is Pro.'},{s:'runsheet',slip:30,plan:'pro',note:true,t:'Pro trial: vendors are notified. The planner is hooked.'},{s:'event',plan:'pro',pw:'pay',t:'Paywall 2: Payments and team seats need Studio, plus 1% per payment.'},{s:'plans',plan:'pro',t:'Plans: free to start, Pro for solo planners, Studio for teams.'}];
+function go(i){T=i;var g=G[i];S.s=g.s;S.slip=g.slip||0;S.pw=g.pw||null;S.plan=g.plan||(i<8?'free':'pro');S.note=!!g.note;S.toast='';S.otp=false;draw()}
+function coach(){return '<div class="coach"><div class="row"><b>Step '+(T+1)+' of '+G.length+'</b><span><button data-tour="-1">Back</button><button class="nx" data-tour="1">'+(T==G.length-1?'Restart':'Next')+'</button></span></div><div style="margin-top:4px">'+G[T].t+'</div><div class="pg"><i style="width:'+((T+1)/G.length*100)+'%"></i></div></div>'}
+function f(m){var h=Math.floor(m/60),mi=m%60,a=h>=12?'PM':'AM';h=h%12||12;return h+':'+(mi<10?'0':'')+mi+' '+a}
+function calc(d){var pe=0;return items.map(function(it,i){var s=i==0?it.s+d:it.fx?it.s:Math.max(it.s,pe);var o={it:it,s:s,e:s+it.d,sh:s-it.s,clash:it.fx&&pe>s};pe=o.e;return o})}
+function toast(m){S.toast=m;draw();setTimeout(function(){S.toast='';draw()},2200)}
+function gate(k){var p=PW[k];if(RANK[S.plan]>=RANK[p.need]){if(k=='live')S.note=true;toast(p.done)}else{S.pw=k;draw()}}
+function back(to){return '<button class="back" data-go="'+to+'">‹ Back</button>'}
+function badge(){return '<button class="chip'+(S.plan=='free'?'':' pro')+'" data-go="plans">'+(S.plan=='free'?'Free plan':S.plan=='pro'?'Pro trial':'Studio trial')+'</button>'}
+function view(){var h='';
+if(S.s=='welcome')h='<div class="hero-w"><div class="ring">💍</div><div class="chip">Cadence</div><h2>Every vendor on the same minute.</h2><p class="mute" style="margin:0 0 26px">Plan the weeks. Run the day. When something slips, Cadence fixes the timeline and tells the right people.</p><button class="btn" data-go="signup">Get started</button><p class="mute" style="text-align:center">Free for 1 active event</p></div>';
+if(S.s=='signup')h='<div class="top">'+back('welcome')+'</div><h2>Create your account</h2><p class="mute" style="margin:6px 0 16px">Takes under a minute. No card needed.</p>'+(S.otp?'<div class="mute">Enter the code sent to +91 98765 43210</div><div class="otp"><i>4</i><i>8</i><i>2</i><i>9</i><i>1</i><i>6</i></div><button class="btn" data-go="setup">Verify and continue</button><button class="back" style="margin-top:10px" data-otp="1">Resend code</button>':'<label class="mute" for="ph">Mobile number</label><div class="fld"><span>+91</span><input id="ph" inputmode="numeric" value="98765 43210"></div><button class="btn" data-otp="1">Send OTP</button><p class="mute" style="text-align:center;margin:14px 0">or</p><button class="btn ghost" data-go="setup">Continue with Google</button>')+'<p class="mute" style="font-size:12px;margin-top:18px">Prototype only: no account is created and nothing is checked.</p>';
+if(S.s=='setup')h='<div class="top">'+back('signup')+'</div><h2>Set up your studio</h2><p class="mute" style="margin:6px 0 14px">Two quick questions so Cadence fits how you work.</p><label class="mute" for="sn">Studio name</label><div class="fld"><input id="sn" value="Neha’s Events"></div><div class="mute">Weddings you plan in a year</div><div class="tg">'+['1 to 5','6 to 15','16+'].map(function(x,i){return '<button data-vol="'+i+'" aria-pressed="'+(S.vol==i)+'">'+x+'</button>'}).join('')+'</div><div class="imp"><b>You start on Free.</b> 1 active event and the full run sheet. '+['Free fits you well while you try Cadence.','Planners at this volume usually pick Pro.','Teams at this volume usually pick Studio.'][S.vol]+'</div><button class="btn" data-go="home">Open my sample wedding</button>';
+if(S.s=='home')h='<div class="top"><div><div class="mute">Good morning</div><h2>Neha’s studio</h2></div>'+badge()+'</div><div class="card"><div class="row"><b>Priya & Arjun</b><span class="chip ok">On track</span></div><div class="mute">Sat 20 Dec · Pune · 240 guests</div><div class="bar"><i></i></div><div class="mute">10 days to go</div><button class="btn" style="margin-top:10px" data-go="event">Open event</button></div><h3 style="font-size:18px;margin:16px 0 8px">This week</h3><div class="card"><div class="row"><span>Confirm mandap setup</span><span class="chip warn">Due Fri</span></div></div><div class="card"><div class="row"><span>Collect caterer’s final headcount</span><span class="chip">Mon</span></div></div><button class="btn ghost" data-pw="limit">+ New event</button>';
+if(S.s=='event')h='<div class="top">'+back('home')+badge()+'</div><h2>Priya & Arjun</h2><div class="mute">Sat 20 Dec · Pune · 10 days to go</div><div class="card" style="margin-top:12px"><div class="row"><span>Budget committed</span><b>₹18.4L of ₹22L</b></div><div class="bar"><i></i></div></div><div class="tiles"><button class="tile hero" data-go="runsheet"><b>Run sheet</b><span class="mute">6 moments. Try marking a vendor late.</span></button><button class="tile" data-go="vendors"><b>Vendors</b><span class="mute">6 booked</span></button><button class="tile" data-pw="portal"><b>Client portal</b><span class="chip pro">Pro</span></button><button class="tile" data-pw="pay"><b>Payments</b><span class="chip pro">Studio</span></button><button class="tile" data-pw="limit"><b>Add event</b><span class="chip pro">Pro</span></button></div>';
+if(S.s=='runsheet'){var r=calc(S.slip),mv=r.filter(function(x,i){return i>0&&x.sh>0&&!x.it.fx}).length,last=r[4].sh,clash=r.some(function(x){return x.clash});
+var msg=S.slip==0?'Pick a delay to see the knock-on effect.':clash?'Glow Studio is '+S.slip+' min late. The ceremony can’t start on time. Cut a portrait block or delay the ceremony.':mv==0?'Glow Studio is '+S.slip+' min late, but buffers absorb it. Nothing else moves.':'Glow Studio is '+S.slip+' min late. '+mv+' later moments shift and buffers absorb '+(S.slip-last)+' min. The ceremony stays at 6:00 PM.';
+h='<div class="top">'+back('event')+'<span class="chip">Sat 20 Dec</span></div><h2>Run sheet</h2><div class="mute">Hair & makeup is running late by…</div><div class="chips">'+[0,15,30,60].map(function(n){return '<button data-slip="'+n+'" aria-pressed="'+(S.slip==n)+'">'+(n?n+' min':'On time')+'</button>'}).join('')+'</div><div class="imp'+(clash?' bad':'')+'" aria-live="polite">'+msg+'</div><ol class="tl">'+r.map(function(x){return '<li class="'+(x.it.fx?'fx':x.sh>0?'mv':'')+'"><div class="t">'+(x.sh>0?'<span class="old">'+f(x.it.s)+'</span>':'')+'<b>'+f(x.s)+'</b> · '+x.it.t+(x.it.fx?' <span class="chip">Fixed</span>':'')+'</div><div class="mute">'+x.it.v+' · '+x.it.d+' min</div></li>'}).join('')+'</ol>'+(S.slip>0?(S.note?'<div class="chip ok">Vendors notified</div>':'<button class="btn" data-pw="live">Notify '+(mv+1)+' affected vendors <span class="chip pro" style="margin-left:6px">Pro</span></button>'):'');}
+if(S.s=='vendors')h='<div class="top">'+back('event')+badge()+'</div><h2>Vendors</h2><div style="margin:12px 0">'+[['Glow Studio','Hair & makeup','Confirmed','ok'],['Lens & Light','Photography','Confirmed','ok'],['Spice Route Catering','Catering','Deposit due','warn'],['Bloom & Co.','Decor','Confirmed','ok'],['DJ Ravi','Music','Pending',''],['Palki Rentals','Transport','Pending','']].map(function(v){return '<div class="card"><div class="row"><b>'+v[0]+'</b><span class="chip '+v[3]+'">'+v[2]+'</span></div><div class="mute">'+v[1]+'</div></div>'}).join('')+'</div><button class="btn" data-pw="msg">Message all vendors <span class="chip pro" style="margin-left:6px">Pro</span></button>';
+if(S.s=='plans'){var a=S.annual,pr=function(n){return '₹'+(a?Math.round(n*.8):n).toLocaleString('en-IN')+'/mo'};
+h='<div class="top">'+back('home')+'</div><h2>Choose a plan</h2><div class="tg"><button data-bill="0" aria-pressed="'+!a+'">Monthly</button><button data-bill="1" aria-pressed="'+a+'">Annual, save 20%</button></div>'+
+'<div class="plan"><h3>Free</h3><div class="price">₹0</div><ul><li>1 active event</li><li>Full run sheet and late simulator</li><li>Vendor book</li></ul></div>'+
+'<div class="plan rec"><div class="row"><h3>Pro</h3><span class="chip pro">Most planners</span></div><div class="price">'+pr(1499)+'</div><ul><li>Unlimited events</li><li>Notify vendors in one tap</li><li>Client portal</li></ul><button class="btn" style="margin-top:10px" data-trial="pro">'+(S.plan=='pro'?'Pro trial active':'Start 14-day trial')+'</button></div>'+
+'<div class="plan"><h3>Studio</h3><div class="price">'+pr(3999)+'</div><div class="mute">+ 1% on payments collected</div><ul><li>Everything in Pro</li><li>Collect client payments</li><li>Vendor payouts, 5 seats</li></ul><button class="btn ghost" style="margin-top:10px" data-trial="studio">'+(S.plan=='studio'?'Studio trial active':'Start 14-day trial')+'</button></div>';}
+return h}
+function sheet(){if(!S.pw)return '';var p=PW[S.pw];return '<div class="mask"><div class="sheet" role="dialog" aria-label="Upgrade"><span class="chip pro">'+p.tag+'</span><h3>'+p.h+'</h3><p class="mute" style="margin:0">'+p.p+'</p><ul>'+p.l.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><button class="btn" data-trial="'+p.need+'">Start 14-day free trial</button><button class="btn ghost" style="margin-top:8px" data-go="plans">Compare plans</button><button class="back" style="margin:10px auto 0;display:block" data-close="1">Not now</button></div></div>'}
+function draw(){if(G[T].s!=S.s){var j=G.findIndex(function(g){return g.s==S.s});if(j>=0)T=j}document.getElementById('phone').innerHTML=coach()+'<div class="scr s-'+S.s+'">'+view()+'</div>'+sheet()+(S.toast?'<div class="toast" role="status">'+S.toast+'</div>':'');
+document.getElementById('journey').innerHTML=steps.map(function(x){return '<li><button data-go="'+x[0]+'" aria-current="'+(S.s==x[0])+'">'+x[1]+'</button></li>'}).join('');
+document.getElementById('stepnote').textContent=steps.filter(function(x){return x[0]==S.s})[0][2]}
+document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var d=t.dataset;
+if(d.tour!==undefined){var n=T+ +d.tour;go(n>=G.length?0:Math.max(0,n));return}
+else if(d.otp){S.otp=true}
+else if(d.vol!==undefined){S.vol=+d.vol}
+else if(d.close){S.pw=null}
+else if(d.trial){S.plan=RANK[S.plan]>=RANK[d.trial]?S.plan:d.trial;var k=S.pw;S.pw=null;S.toast='';if(S.s=='plans'||!k){}else{if(k=='live')S.note=true}}
+else if(d.go){S.s=d.go;S.pw=null;S.otp=false;if(d.go!='runsheet')S.slip=S.slip}
+else if(d.pw){gate(d.pw);return}
+else if(d.slip!==undefined){S.slip=+d.slip;S.note=false}
+else if(d.bill!==undefined){S.annual=d.bill=='1'}
+else return;
+if(d.trial){var m=d.trial=='studio'?'Studio':'Pro';draw();toast(m+' trial started. Features unlocked.');return}
+draw()});
+draw();
+</script>
+</body>
+</html>
